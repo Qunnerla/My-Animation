@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio | 2D Animation</title>
+    <style>
+        :root { --glass-bg: rgba(255, 255, 255, 0.25); --glass-border: rgba(255, 255, 255, 0.4); --text-color: #1d1d1f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+        
+        body { background: linear-gradient(-45deg, #fbc2eb, #a6c1ee, #fdcbf1, #e6dee9); background-size: 400% 400%; animation: liquidBackground 15s ease infinite; color: var(--text-color); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 10vh; }
+        @keyframes liquidBackground { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        /* ========================================== */
+        /* แถบนำทางด้านบน (Navbar) */
+        /* ========================================== */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border); z-index: 1000;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.05em; }
+
+        /* ปุ่มสามขีด (Hamburger) */
+        .hamburger { display: flex; flex-direction: column; gap: 6px; cursor: pointer; z-index: 1001; }
+        .hamburger span { width: 30px; height: 2px; background-color: var(--text-color); border-radius: 2px; transition: all 0.3s ease; }
+        
+        /* แอนิเมชันปุ่มสามขีดกลายเป็นกากบาท (X) */
+        .hamburger.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        /* หน้าต่างเมนูสไลด์ (ซ่อนไว้ทางขวา) */
+        .nav-menu {
+            position: fixed; top: 0; right: -100%; width: 100%; max-width: 350px; height: 100vh;
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3rem;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 999;
+            list-style: none; border-left: 1px solid var(--glass-border);
+        }
+        .nav-menu.active { right: 0; }
+        
+        .nav-menu li a {
+            text-decoration: none; color: var(--text-color); font-size: 1.8rem; font-weight: 600;
+            letter-spacing: -0.02em; transition: color 0.3s;
+        }
+        .nav-menu li a:hover { color: #888; }
+
+        /* ========================================== */
+        
+        /* ขยับ Header ลงมาไม่ให้โดน Navbar บัง */
+        header { text-align: center; margin-top: 15vh; margin-bottom: 3vh; padding: 2rem; width: 90%; max-width: 800px; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 30px; border: 1px solid var(--glass-border); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05); z-index: 10; }
+        h1 { font-size: 3rem; font-weight: 700; letter-spacing: -0.05em; margin-bottom: 0.5rem; }
+        p { font-size: 1.2rem; font-weight: 400; color: #515154; }
+        
+        .marquee-container { width: 100vw; padding: 1rem 0; overflow: hidden; display: flex; }
+        .track-left { display: flex; gap: 2rem; padding-left: 2rem; animation: scroll-left 40s linear infinite; width: max-content; }
+        .track-right { display: flex; gap: 2rem; padding-left: 2rem; animation: scroll-right 40s linear infinite; width: max-content; }
+        .track-left:hover, .track-right:hover { animation-play-state: paused; }
+        
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes scroll-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+        
+        .video-card { width: 320px; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid var(--glass-border); padding: 1.5rem; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05); transition: transform 0.3s ease; flex-shrink: 0; display: flex; flex-direction: column; }
+        .video-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.1); }
+        
+        .video-placeholder { width: 100%; aspect-ratio: 16 / 9; background: rgba(0, 0, 0, 0.05); border-radius: 16px; overflow: hidden; margin-bottom: 1.2rem; position: relative; }
+        .video-placeholder iframe { width: 100%; height: 100%; border: none; border-radius: 16px; pointer-events: auto; }
+        
+        .video-info h3 { font-size: 1.2rem; margin-bottom: 0.3rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .video-info p { font-size: 0.95rem; color: #515154; margin-bottom: 0.3rem;}
+        .video-info .specs { font-size: 0.8rem; color: #888; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: 0.5px;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Studio.</div>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <ul class="nav-menu" id="nav-menu">
+        <li><a href="#" onclick="closeMenu()">Portfolio</a></li>
+        <li><a href="#" onclick="closeMenu()">About Me</a></li>
+        <li><a href="#" onclick="closeMenu()">Contact</a></li>
+    </ul>
+
+    <header>
+        <h1>2D Animation Studio</h1>
+        <p>After Effects & Motion Design</p>
+    </header>
+
+    <div class="marquee-container">
+        <div class="track-left">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 1</h3><p>Splash Art Animation</p><p class="specs">RoV | 15s Loop | 3840x2160</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 2</h3><p>Character Motion</p><p class="specs">Identity V | 10s Loop | 1920x1080</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 3</h3><p>VFX Composition</p><p class="specs">HOK | 20s Loop | 3840x2160</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 4</h3><p>Manga Cover Art</p><p class="specs">Original | 15s Loop | 2K</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 5</h3><p>Dynamic Pose</p><p class="specs">RoV | 10s Loop | 3840x2160</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 1</h3><p>Splash Art Animation</p><p class="specs">RoV | 15s Loop | 3840x2160</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 2</h3><p>Character Motion</p><p class="specs">Identity V | 10s Loop | 1920x1080</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 3</h3><p>VFX Composition</p><p class="specs">HOK | 20s Loop | 3840x2160</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 4</h3><p>Manga Cover Art</p><p class="specs">Original | 15s Loop | 2K</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 5</h3><p>Dynamic Pose</p><p class="specs">RoV | 10s Loop | 3840x2160</p></div></div>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="track-right">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 6</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 7</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 8</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 9</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 10</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 6</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 7</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 8</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 9</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 10</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="track-left">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 11</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 12</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 13</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 14</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 15</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 11</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 12</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 13</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 14</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 15</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="track-right">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 16</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 17</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 18</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 19</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 20</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 16</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 17</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 18</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 19</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 20</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="track-left">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 21</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 22</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 23</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 24</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 25</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 21</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 22</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 23</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 24</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 25</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="track-right">
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 26</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 27</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 28</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 29</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 30</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 26</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 27</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 28</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 29</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+            <div class="video-card"><div class="video-placeholder"><iframe src="https://drive.google.com/file/d/1opBR4ZBYBx70zPYfpP51wSTJiFesJD2O/preview" allow="autoplay; fullscreen"></iframe></div><div class="video-info"><h3>คลิปที่ 30</h3><p>2D Animation</p><p class="specs">Specs Details...</p></div></div>
+        </div>
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('nav-menu');
+
+        // เมื่อกดปุ่มสามขีด ให้สลับคลาส active เพื่อแสดง/ซ่อนเมนู
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // ฟังก์ชันสำหรับปิดเมนูเวลาคลิกเลือกหน้าแล้ว
+        function closeMenu() {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
